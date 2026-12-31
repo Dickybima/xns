@@ -1,0 +1,22 @@
+{
+  "name": "xenoid",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "compile": "node scripts/compile.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "viem": "^2.58.18"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "@fontsource/dm-mono": "^6.0.1",
+    "@openzeppelin/contracts": "^5.0.2",
+    "ganache": "^7.9.2",
+    "solc": "^0.8.24",
+    "vite": "^6.4.6"
+  }
+}
