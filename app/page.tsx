@@ -41,16 +41,17 @@ const FAQ = [
   },
 ];
 
-// Where the floating name tags sit around the hero (percent of the hero box).
-const SPOTS = [
-  { x: 6, y: 14, s: 1.15, r: -2, sm: true },
+// Where the floating name tags sit around the hero (percent of the hero box). `phone` is the spot on
+// small screens, in the gaps above the headline and below the search; tags without one are hidden there.
+const SPOTS: { x: number; y: number; s: number; r: number; phone?: [number, number] }[] = [
+  { x: 6, y: 14, s: 1.15, r: -2, phone: [8, 19] },
   { x: 30, y: 12, s: 0.85, r: 2 },
   { x: 72, y: 12, s: 0.95, r: -1 },
-  { x: 86, y: 30, s: 1.1, r: 2, sm: true },
+  { x: 86, y: 30, s: 1.1, r: 2, phone: [58, 22] },
   { x: 15, y: 38, s: 0.9, r: 1 },
   { x: 78, y: 55, s: 0.85, r: -2 },
-  { x: 4, y: 60, s: 0.95, r: 2, sm: true },
-  { x: 86, y: 76, s: 0.95, r: -1, sm: true },
+  { x: 4, y: 60, s: 0.95, r: 2, phone: [10, 82] },
+  { x: 86, y: 76, s: 0.95, r: -1, phone: [60, 85] },
   { x: 14, y: 84, s: 1.1, r: -1 },
   { x: 62, y: 88, s: 0.85, r: 1 },
 ];
@@ -169,15 +170,9 @@ const PANELS: { color: Color; title: string; body: React.ReactNode; visual: Reac
 
 function Features() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (paused) return;
-    const t = setInterval(() => setActive((a) => (a + 1) % PANELS.length), 7000);
-    return () => clearInterval(t);
-  }, [paused]);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-5" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-5">
       {/* Phones: panels stacked */}
       <div className="space-y-4 md:hidden">
         {PANELS.map((p, i) => (
@@ -255,8 +250,12 @@ export default function Home() {
             <Link
               key={l}
               href={`/${fullName(l)}`}
-              className={`float absolute z-0 ${s.sm ? "" : "hidden md:block"}`}
-              style={{ left: `${s.x}%`, top: `${s.y}%`, fontSize: `${s.s * (s.sm ? 13 : 16)}px`, animationDelay: `${-i * 0.9}s`, ["--r" as string]: `${s.r}deg` }}
+              className={`float absolute z-0 ${s.phone ? "left-(--px) top-(--py) md:left-(--x) md:top-(--y)" : "hidden left-(--x) top-(--y) md:block"}`}
+              style={{
+                fontSize: `${s.s * (s.phone ? 13 : 16)}px`,
+                animationDelay: `${-i * 0.9}s`,
+                "--x": `${s.x}%`, "--y": `${s.y}%`, "--px": `${s.phone?.[0]}%`, "--py": `${s.phone?.[1]}%`, "--r": `${s.r}deg`,
+              } as React.CSSProperties}
             >
               <span className="relative inline-block">
                 <Tag label={l} color={color} className="shadow-[var(--shadow-sm)] transition hover:scale-105" />
