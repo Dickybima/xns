@@ -4,11 +4,12 @@
 // site is live, refreshes the OKB price. Progress is kept in this browser, so a failed run resumes.
 
 import { useEffect, useState } from "react";
-import { encodeDeployData, encodeFunctionData, formatEther, getAddress, isAddress, parseEther, type Abi, type Address, type Hex } from "viem";
+import { encodeDeployData, encodeFunctionData, formatEther, getAddress, isAddress, parseEther, type Abi, type Address, type EIP1193Provider, type Hex } from "viem";
 import artifactsJson from "@/lib/artifacts.json";
 import { config } from "@/lib/config";
 import { connectWallet, publicClient, wallet } from "@/lib/chain";
 import { errorText } from "@/lib/store";
+import { WalletPicker } from "./WalletPicker";
 
 const artifacts = artifactsJson as unknown as Record<string, { abi: Abi; bytecode: Hex }>;
 const PRICE_MAX_AGE = 30n * 24n * 3600n; // a posted price stays valid for 30 days
@@ -37,6 +38,7 @@ async function sendTx(account: Address, data: Hex, to?: Address) {
 
 export function DeployView() {
   const live = config.contracts;
+  const [picking, setPicking] = useState(false);
   const [account, setAccount] = useState<Address | null>(null);
   const [balance, setBalance] = useState<bigint>(0n);
   const [saved, setSaved] = useState<Saved>({});
@@ -53,19 +55,14 @@ export function DeployView() {
       .catch(() => {}); // the field stays empty and can be typed in
   }, []);
 
-  const connect = async () => {
-    setError(null);
-    try {
-      if (!window.ethereum) throw new Error("Dompet tidak ditemukan. Buka halaman ini di browser yang memiliki OKX Wallet atau MetaMask.");
-      const a = getAddress(await connectWallet(window.ethereum));
-      const s = JSON.parse(localStorage.getItem(keyOf(a)) ?? "{}") as Saved;
-      setAccount(a);
-      setSaved(s);
-      setTeam(s.team ?? a);
-      setBalance(await publicClient.getBalance({ address: a }));
-    } catch (e) {
-      setError(errorText(e));
-    }
+  const connect = async (provider: EIP1193Provider) => {
+    const a = getAddress(await connectWallet(provider));
+    const s = JSON.parse(localStorage.getItem(keyOf(a)) ?? "{}") as Saved;
+    setBalance(await publicClient.getBalance({ address: a }));
+    setAccount(a);
+    setSaved(s);
+    setTeam(s.team ?? a);
+    setPicking(false);
   };
 
   const usd = () => {
@@ -138,6 +135,7 @@ export function DeployView() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-10">
+      {picking && <WalletPicker onPick={connect} onClose={() => setPicking(false)} />}
       <h1 className="display text-5xl sm:text-6xl">
         {live ? "Harga" : "Deploy"} <span className="display-i">{live ? "OKB" : "XENOID"}</span>
       </h1>
@@ -149,7 +147,7 @@ export function DeployView() {
 
       <div className="card mt-8 space-y-4 p-6">
         {!account ? (
-          <button className="btn btn-brand w-full" onClick={connect}>Hubungkan dompet</button>
+          <button className="btn btn-brand w-full" onClick={() => setPicking(true)}>Hubungkan dompet</button>
         ) : (
           <>
             <p className="break-all font-mono text-sm">

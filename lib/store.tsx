@@ -12,6 +12,7 @@ import { isPreview } from "./config";
 import * as chain from "./chain";
 import { usePrivy, useWallets, type ConnectedWallet } from "@privy-io/react-auth";
 import { XenoPrivyProvider } from "./privy";
+import { WalletPicker } from "@/components/WalletPicker";
 
 export type Quote = { usd: number; okb: number };
 
@@ -77,6 +78,13 @@ const EMPTY: Saved = { wallet: null, added: [], overrides: {}, primary: null };
 function PreviewStore({ children }: { children: React.ReactNode }) {
   const [s, setS] = useState<Saved>(EMPTY);
   const [ready, setReady] = useState(false);
+  // Set while the wallet window is open; settles the pending connect() call.
+  const [picking, setPicking] = useState<(() => void) | null>(null);
+  const finish = (wallet?: string) => {
+    if (wallet) setS((x) => ({ ...x, wallet }));
+    picking?.();
+    setPicking(null);
+  };
 
   useEffect(() => {
     try {
@@ -106,7 +114,7 @@ function PreviewStore({ children }: { children: React.ReactNode }) {
 
   const value: Store = {
     wallet: s.wallet,
-    connect: async () => setS((x) => ({ ...x, wallet: PREVIEW_WALLET })),
+    connect: () => new Promise<void>((resolve) => setPicking(() => resolve)),
     disconnect: () => setS((x) => ({ ...x, wallet: null })),
     loading: !ready,
     error: null,
@@ -145,7 +153,14 @@ function PreviewStore({ children }: { children: React.ReactNode }) {
     },
   };
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={value}>
+      {children}
+      {picking && (
+        <WalletPicker onPick={async (p) => finish(await chain.connectWallet(p))} onDemo={() => finish(PREVIEW_WALLET)} onClose={() => finish()} />
+      )}
+    </Ctx.Provider>
+  );
 }
 
 // ------------------------------------------------------------------ on-chain
