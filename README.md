@@ -1,24 +1,32 @@
 # XENOID
 
-`.xeno` names on X Layer (chain 196): register, use as a profile, send OKB to, and sell.
+`.xeno` names on **X Layer** (chain 196, paid in OKB): claim a name as an NFT, give it a profile, sell it on the
+market. Built on the MontraID codebase.
 
-- `contracts/XenoidRegistry.sol`: ERC-721 registry, profiles and market. Not audited.
-- `src/`: the site (Vite, viem, no framework).
+- `/`: the web app (Next.js, Tailwind, viem, Privy)
+- `/contracts`: Solidity contracts and tests (Hardhat)
 
 ```bash
-npm install
-npm test          # contract tests on a local chain
-npm run dev
-npm run build     # static site in dist/
+npm install && npm run dev
+cd contracts && npm install && npm test
 ```
 
-After editing the contract, run `npm run compile` to refresh `src/registry.json`.
+After changing a contract, run `npm run export` in `contracts/` to refresh `lib/artifacts.json`.
 
 ## Launch
 
-1. Host the site (any static host; build command `npm run build`, output `dist`).
-2. Open `/#/deploy` and deploy from the wallet that should own the contract. Prices come from `src/config.js`.
-3. Set `VITE_REGISTRY` to the contract address and rebuild.
+Until contract addresses are set, the site is a preview on sample data.
 
-The owner can call `withdraw()` to collect fees and `setYearlyPrice()` to change prices.
-Registration has no commit-reveal step, so a pending claim could in principle be front-run.
+1. Host the site and open `/deploy` in a browser with a wallet. It sends six transactions and prints a JSON.
+2. Put that JSON in `lib/deployment.json`, or in the `NEXT_PUBLIC_XENOID_CONTRACTS` environment variable, and rebuild.
+3. Allow the site's domain in the Privy dashboard, or set `NEXT_PUBLIC_PRIVY_APP_ID` to a separate Privy app.
+4. Refresh the OKB price at `/deploy` at least every 30 days: a stale price stops registrations and renewals.
+
+Other settings: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_XLAYER_RPC`, and `lib/config.ts` (X account, displayed prices).
+
+## Differences from MontraID
+
+- Fees go straight to the team wallet. There is no token, launchpad, buyback or keeper.
+- Names and sales are listed by the contracts themselves, because X Layer's public RPC serves logs only 100 blocks at a time.
+
+The contracts are not audited.
