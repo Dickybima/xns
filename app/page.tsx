@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { NameSearch } from "@/components/NameSearch";
 import { Avatar } from "@/components/Avatar";
 import { useStore } from "@/lib/store";
@@ -62,38 +62,6 @@ function Tag({ label, color, className = "" }: { label: string; color: Color; cl
     <span className={`tag tag-${color} ${className}`}>
       {label}
       <span>.{S}</span>
-    </span>
-  );
-}
-
-/** Counts up to `to` once the element scrolls into view. */
-function CountUp({ to }: { to: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [v, setV] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let raf = 0;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      const start = performance.now();
-      const step = (now: number) => {
-        const p = Math.min(1, (now - start) / 1200);
-        setV(Math.round(to * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
-    });
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, [to]);
-  return (
-    <span ref={ref} className="display-i">
-      {v.toLocaleString("en-US")}
     </span>
   );
 }
@@ -351,8 +319,8 @@ export default function Home() {
       {/* Big sentence */}
       <section className="mx-auto max-w-4xl px-5 py-20 text-center">
         <p className="display text-4xl sm:text-6xl">
-          The naming layer for {config.chain.name}, with <CountUp to={names.length} /> {names.length === 1 ? "name" : "names"},{" "}
-          <CountUp to={forSale} /> for sale and <CountUp to={owners} /> {owners === 1 ? "owner" : "owners"}.
+          The naming layer for {config.chain.name}, with <span className="display-i">{names.length}</span> {names.length === 1 ? "name" : "names"},{" "}
+          <span className="display-i">{forSale}</span> for sale and <span className="display-i">{owners}</span> {owners === 1 ? "owner" : "owners"}.
         </p>
       </section>
 
