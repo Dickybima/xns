@@ -58,16 +58,37 @@ const tiles = (list, empty) => (list.length ? `<div class="tiles">${list.map(til
 async function home(el) {
   el.innerHTML = `
   <section class="hero">
-    <div>
-      <h1>Every wallet has a creature. Name yours.</h1>
-      <p class="lead">A ${TLD} name replaces your address on X Layer. Type one and meet what lives in it.</p>
-      <form id="find">
-        <label for="q">Name or wallet address</label>
-        <div class="field"><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="48" placeholder="orbit"><b>${TLD}</b><button class="primary">Look up</button></div>
-        <p id="status" role="status">Letters, digits and hyphens, 3 to 32 characters.</p>
-      </form>
-    </div>
+    <div class="crowd" aria-hidden="true">${['moth', 'lantern', 'comet', 'nebula', 'tide', 'fig'].map((l) => `<span>${creature(l)}</span>`).join('')}</div>
     <figure id="specimen"></figure>
+    <h1>Every wallet has a creature. Name yours.</h1>
+    <p class="lead">A ${TLD} name replaces your address on X Layer. Type one and meet what lives in it.</p>
+    <form id="find">
+      <label for="q">Name or wallet address</label>
+      <div class="field"><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="48" placeholder="orbit"><b>${TLD}</b><button class="primary">Look up</button></div>
+      <p id="status" role="status">Letters, digits and hyphens, 3 to 32 characters.</p>
+    </form>
+  </section>
+
+  <section class="feature">
+    <div><h2>Send to a word</h2><p>Open any name and send OKB to whoever holds it. The address is looked up on X Layer at that moment, so it follows the name when it changes hands.</p></div>
+    <div class="demo pay"><span class="mono">0x71c4e09b…</span>${full('comet')}${creature('comet')}</div>
+  </section>
+  <section class="feature">
+    <div><h2>Say who you are</h2><p>Add a short bio and a link, then choose one name as your primary. Apps can read all of it straight from the contract.</p></div>
+    <div class="demo card">${creature('lantern')}<div>${full('lantern')}<p>Night-shift engineer. Keeps the lights on.</p></div></div>
+  </section>
+  <section class="feature">
+    <div><h2>Sell it whole</h2><p>Set a price and keep the name in your wallet until a buyer turns up. Payment and name swap together, and you receive 97.5% of the price.</p><a href="#/market">See names for sale</a></div>
+    <div class="demo card">${creature('moth')}<div>${full('moth')}<p>Example: sold for 4 OKB, seller receives 3.9 OKB.</p></div></div>
+  </section>
+
+  <section class="steps">
+    <h2>From word to wallet</h2>
+    <ol>
+      <li><h3>Look it up</h3><p>Type a word. You see its creature at once, and whether anyone holds it.</p></li>
+      <li><h3>Pay for the years</h3><p>Pick 1 to 10 years and confirm in your wallet. The name arrives as an NFT.</p></li>
+      <li><h3>Put it to work</h3><p>Fill in the profile, get paid through it, or set a price and let it go.</p></li>
+    </ol>
   </section>
 
   <section class="split">
@@ -79,12 +100,6 @@ async function home(el) {
       </table>
       <p>Register for 1 to 10 years, paid in OKB. After expiry the holder has 30 days to renew before anyone else can take the name.</p>
     </div>
-  </section>
-
-  <section class="uses">
-    <article><h2>Send to a word</h2><p>Open any name and send OKB to whoever holds it. The address is looked up on X Layer at that moment, so it follows the name when it changes hands.</p></article>
-    <article><h2>Say who you are</h2><p>Add a short bio and a link, then choose one name as your primary. Apps can read all of it straight from the contract.</p></article>
-    <article><h2>Sell it whole</h2><p>Set a price and keep the name in your wallet until a buyer turns up. Payment and name swap together, and you receive 97.5% of the price.</p><a href="#/market">See names for sale</a></article>
   </section>
 
   <section class="split" id="faq">
@@ -101,7 +116,7 @@ async function home(el) {
   const status = el.querySelector('#status');
   const specimen = el.querySelector('#specimen');
   const show = (label) => {
-    specimen.innerHTML = `${creature(label)}<figcaption>${full(label)}<span class="mono">${label.length} characters</span></figcaption>`;
+    specimen.innerHTML = `${creature(label)}<figcaption>${full(label)}</figcaption>`;
   };
   show('orbit');
 
@@ -309,6 +324,23 @@ walletBtn.addEventListener('click', () => {
 reg.onAccount((a) => {
   walletBtn.textContent = a ? short(a) : 'Connect wallet';
   if (/^#\/(wallet|name)/.test(location.hash)) route();
+});
+document.querySelector('#theme').addEventListener('click', () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('theme', root.dataset.theme);
+});
+// Ctrl/Cmd K goes to the name search from any page.
+function search() {
+  if (!document.querySelector('#q')) {
+    history.pushState(null, '', '#/');
+    route(true);
+  }
+  document.querySelector('#q').focus();
+}
+document.querySelector('#search').addEventListener('click', search);
+addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); search(); }
 });
 addEventListener('hashchange', () => route(true));
 route();
