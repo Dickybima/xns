@@ -65,53 +65,6 @@ function Tag({ label, color, className = "" }: { label: string; color: Color; cl
   );
 }
 
-const LINES = ["Sell it on the market", `Get paid to nova.${S}`, "Make it your primary name", `Owned as an NFT on ${config.chain.name}`];
-
-/** Types out a rotating line, character by character. */
-function useTypewriter(lines: string[]) {
-  const [text, setText] = useState("");
-  useEffect(() => {
-    let line = 0;
-    let i = 0;
-    let deleting = false;
-    let t: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      const full = lines[line];
-      if (!deleting) {
-        i++;
-        setText(full.slice(0, i));
-        if (i === full.length) {
-          deleting = true;
-          t = setTimeout(tick, 1800);
-          return;
-        }
-      } else {
-        i--;
-        setText(full.slice(0, i));
-        if (i === 0) {
-          deleting = false;
-          line = (line + 1) % lines.length;
-        }
-      }
-      t = setTimeout(tick, deleting ? 28 : 55);
-    };
-    t = setTimeout(tick, 600);
-    return () => clearTimeout(t);
-  }, [lines]);
-  return text;
-}
-
-/** Isolated so its 55 ms updates repaint only this line, never the hero around it. Fixed height and
- *  width so a changing line can never push the layout. */
-function Typewriter() {
-  const typed = useTypewriter(LINES);
-  return (
-    <span className="relative hidden h-5 min-w-0 flex-1 overflow-hidden text-right sm:block" style={{ contain: "strict" }}>
-      <span className="caret absolute right-0 top-0 whitespace-nowrap font-mono text-xs leading-5 text-ink-2">{typed}</span>
-    </span>
-  );
-}
-
 /** Counts up to `to` once the element scrolls into view. */
 function CountUp({ to }: { to: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -317,19 +270,19 @@ export default function Home() {
         })}
 
         <div className="relative z-10 mx-auto w-full max-w-2xl text-center">
-          <h1 className="display fade-up text-[3.6rem] sm:text-[6.5rem]">
+          <h1 className="display text-[3.6rem] sm:text-[6.5rem]">
             <span className="display-i">Claim</span> your name
           </h1>
-          <p className="fade-up mx-auto mt-5 max-w-md text-[17px] leading-relaxed text-ink-2">
+          <p className="mx-auto mt-5 max-w-md text-[17px] leading-relaxed text-ink-2">
             A <span className="font-mono text-ink">.{S}</span> name you own on {config.chain.name}, that you can keep, use, or sell.
           </p>
 
-          <div className="fade-up mx-auto mt-10 max-w-xl text-left">
+          <div className="mx-auto mt-10 max-w-xl text-left">
             <div className="mb-3 flex items-center justify-between gap-3 px-1 text-sm">
               <span className="flex shrink-0 items-center gap-2 font-medium">
                 <span className="h-2 w-2 rounded-full bg-brand" /> XENOID names
               </span>
-              <Typewriter />
+              <span className="hidden font-mono text-xs text-ink-2 sm:block">Get paid to nova.{S}</span>
             </div>
             <NameSearch large />
             <p className="mt-3 px-1 text-sm text-ink-3">Start typing to check if a name is free. Paste an address to see its names.</p>

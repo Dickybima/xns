@@ -37,7 +37,7 @@ export function NameSearch({
   };
 
   return (
-    <div className="w-full">
+    <div className="relative w-full">
       <div
         className={`flex items-center gap-3 rounded-2xl border border-line-2 bg-card shadow-[var(--shadow)] transition focus-within:border-brand focus-within:shadow-[var(--shadow-lg)] ${
           large ? "px-5 py-3.5" : "px-4 py-2.5"
@@ -64,8 +64,9 @@ export function NameSearch({
         </button>
       </div>
 
+      {/* On the page the result floats over the content below, so typing never shifts the layout. */}
       {raw && (
-        <div className="fade-up mt-3 text-left">
+        <div className={`mt-3 text-left ${large ? "absolute inset-x-0 top-full z-20" : ""}`}>
           {addr ? (
             <div className="card p-4">
               <p className="text-sm text-ink-3">Names owned by {shortAddr(raw)}</p>
